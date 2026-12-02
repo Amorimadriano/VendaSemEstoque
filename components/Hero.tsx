@@ -1,47 +1,41 @@
 import Link from 'next/link';
-import { Flame, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import CatalogPhoto from './CatalogPhoto';
 
-export default function Hero() {
+type Cover = { slug: string; name: string; imageUrl: string };
+
+export default function Hero({ cover }: { cover?: Cover }) {
   return (
-    <div className="relative bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 mb-10 overflow-hidden shadow-xl">
-      <div className="relative z-10 max-w-2xl space-y-6">
-        
-        <div className="inline-flex items-center gap-2 bg-blue-500/20 border border-blue-400/30 px-3 py-1 rounded-full text-xs text-blue-200 font-semibold backdrop-blur-sm">
-          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-          <span>Curadoria Automática com Comissão Transparente</span>
-        </div>
-
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-          As Melhores Ofertas Sem Estoque Próprio.
-        </h1>
-
-        <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
-          Monitore e encontre produtos virais, em alta e mais vendidos das principais plataformas do mercado. Redirecionamento 100% seguro para concluir sua compra na loja parceira.
+    <section aria-labelledby="cover-title" className={`grid overflow-hidden rounded-3xl bg-[#193c33] text-white ${cover ? 'md:grid-cols-[1.1fr_1fr]' : ''}`}>
+      <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:p-14">
+        <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#e2d5ad]">
+          <span aria-hidden="true" className="h-px w-8 bg-current" /> Guia de compras
         </p>
-
-        <div className="flex flex-wrap gap-4 pt-2">
-          <Link
-            href="/produtos"
-            className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl text-sm flex items-center gap-2 shadow-lg shadow-blue-600/30 transition-all"
-          >
-            <span>Explorar Catálogo</span>
-            <ArrowRight className="w-4 h-4" />
+        <h1 id="cover-title" className="mt-6 font-serif text-5xl leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+          Achados que valem<br /> <em className="text-[#e2d5ad]">uma olhada.</em>
+        </h1>
+        <p className="mt-5 max-w-md text-base leading-relaxed text-stone-200">
+          Explore o que está em alta, compare ofertas e descubra produtos de lojas parceiras.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
+          <Link href="/produtos" className="inline-flex items-center gap-3 rounded-full bg-[#faf6eb] px-5 py-3 text-[#193c33] hover:bg-white">
+            Explorar catálogo <ArrowRight size={17} aria-hidden="true" />
           </Link>
-
-          <Link
-            href="/em-alta"
-            className="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold py-3 px-6 rounded-xl text-sm flex items-center gap-2 backdrop-blur-xs transition-all"
-          >
-            <Flame className="w-4 h-4 text-orange-400" />
-            <span>Ver Produtos em Alta</span>
-          </Link>
+          <Link href="/em-alta" className="py-2 underline decoration-white/50 underline-offset-4 hover:decoration-white">Ver em alta</Link>
         </div>
       </div>
-
-      {/* Elementos decorativos */}
-      <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-x-12 translate-y-12">
-        <ShieldCheck className="w-96 h-96 text-white" />
-      </div>
-    </div>
+      {cover && (
+        <Link href={`/produto/${cover.slug}`} className="group flex min-w-0 flex-col justify-between bg-[#eae5da] p-5 text-stone-900 sm:p-8">
+          <span className="text-xs font-semibold uppercase tracking-[0.16em]">Na capa</span>
+          <div className="my-4 flex h-48 items-center justify-center sm:h-60 lg:h-72">
+            <CatalogPhoto key={cover.imageUrl} src={cover.imageUrl} alt="" priority className="h-full w-full object-contain mix-blend-multiply" />
+          </div>
+          <div className="flex items-center justify-between gap-4 border-t border-stone-400 pt-3">
+            <span className="line-clamp-2 font-serif text-xl leading-tight">{cover.name}</span>
+            <ArrowUpRight aria-hidden="true" className="shrink-0" />
+          </div>
+        </Link>
+      )}
+    </section>
   );
 }

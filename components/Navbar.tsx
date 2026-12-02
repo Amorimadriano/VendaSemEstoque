@@ -20,8 +20,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
       {/* Top Banner Transparência */}
-      <div className="bg-gradient-to-r from-blue-900 to-indigo-950 text-white text-xs py-1.5 px-4 text-center">
-        <span>✨ Plataforma 100% transparente de ofertas & afiliados. Sem estoque próprio.</span>
+      <div className="bg-[#193c33] text-white text-xs py-1.5 px-4 text-center">
+        <span>Ofertas e links de afiliados · Sem estoque próprio</span>
         <Link href="/parceiros" className="inline-block ml-3 font-bold underline">Tem uma loja? Venda no nosso site</Link>
       </div>
 
@@ -29,9 +29,9 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16 gap-4">
           
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 text-xl font-bold text-blue-600 shrink-0">
-            <ShoppingBag className="w-7 h-7 text-blue-600" />
-            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+          <Link href="/" className="flex items-center gap-2 text-2xl font-semibold text-[#193c33] shrink-0">
+            <ShoppingBag className="w-6 h-6" aria-hidden="true" />
+            <span className="font-serif tracking-tight">
               VendaSemEstoque
             </span>
           </Link>

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { getSupabase } from '@/lib/supabase';
 import { base64url, hashPartnerValue } from '@/lib/partnerAuth';
 import { moneyToCents, PartnerError, PartnerOrder, publicSiteUrl, requirePartnerPayments, requirePartnerPaymentConfig } from '@/lib/partner';
+import { notifyPaidPartnerOrder } from '@/services/purchaseEmail';
 
 const text = new TextEncoder();
 const providerId = z.union([z.string().regex(/^\d+$/), z.number().int().safe().nonnegative()]).transform(String);
@@ -194,6 +195,7 @@ export async function syncPartnerPayment(partnerId: string, paymentId: string) {
     p_amount: moneyToCents(payment.transaction_amount), p_refunded: refunded, p_source_updated_at: payment.date_last_updated,
   });
   if (rpcError) throw rpcError;
+  if (payment.live_mode && payment.status === 'approved' && !refunded) await notifyPaidPartnerOrder(order);
 }
 
 export async function reconcilePartnerOrder(order: PartnerOrder) {

@@ -11,3 +11,17 @@ body {
   background-color: var(--background);
   color: var(--foreground);
 }
+
+.editorial-home section h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(1.55rem, 3vw, 2.45rem);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.editorial-home > section > .flex.items-center.justify-between {
+  border-bottom: 1px solid #d6d3cb;
+  padding-bottom: 1rem;
+  gap: 1rem;
+}

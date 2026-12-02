@@ -16,10 +16,11 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="space-y-12">
-      <section aria-labelledby="partner-program-heading" className="rounded-3xl border border-indigo-200 bg-indigo-50 p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div className="editorial-home space-y-12 sm:space-y-16">
+      <Hero cover={[...trendingData.products, ...bestSellerData.products, ...offerData.products].find(product => product.imageUrl)} />
+      <section aria-labelledby="partner-program-heading" className="rounded-2xl border border-stone-200 bg-[#f7f3e9] p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div className="max-w-2xl space-y-3">
-          <p className="flex items-center gap-2 text-sm font-bold text-indigo-700">
+          <p className="flex items-center gap-2 text-sm font-bold text-emerald-900">
             <Store className="w-5 h-5 shrink-0" aria-hidden="true" />
             Programa de Parceiros
           </p>
@@ -28,17 +29,14 @@ export default async function HomePage() {
           <p className="text-sm text-gray-600">Condições e comissão apresentadas antes da ativação das vendas.</p>
         </div>
         <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
-          <Link href="/parceiros" className="rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 text-center font-bold transition-colors">
+          <Link href="/parceiros" className="rounded-full bg-[#193c33] hover:bg-emerald-950 text-white px-6 py-3 text-center font-bold transition-colors">
             Quero ser parceiro
           </Link>
-          <Link href="/loja-parceiros" className="rounded-xl border border-indigo-300 bg-white hover:bg-indigo-100 text-indigo-800 px-6 py-3 text-center font-semibold transition-colors">
+          <Link href="/loja-parceiros" className="rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-emerald-950 px-6 py-3 text-center font-semibold transition-colors">
             Conhecer lojas parceiras
           </Link>
         </div>
       </section>
-
-      {/* Hero */}
-      <Hero />
 
       {/* Seção 1: 🔥 Produtos em Alta */}
       <section className="space-y-4">

@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { ImageOff, Star, Flame, Trophy, ExternalLink } from 'lucide-react';
+import { Star, Flame, Trophy, ExternalLink } from 'lucide-react';
+import CatalogPhoto from './CatalogPhoto';
 
 interface ProductCardProps {
   product: {
@@ -29,7 +29,6 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const [imageMode, setImageMode] = useState<'proxy' | 'direct' | 'failed'>('proxy');
   const formattedPrice = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -49,18 +48,11 @@ export default function ProductCard({ product }: ProductCardProps) {
       }).format(product.commissionValue)
     : null;
 
-  const proxyImageSource = product.imageUrl ? `/api/images?src=${encodeURIComponent(product.imageUrl)}` : '';
-  const imageSource = imageMode === 'direct' ? product.imageUrl : proxyImageSource;
-
-  useEffect(() => {
-    setImageMode(product.imageUrl ? 'proxy' : 'failed');
-  }, [product.imageUrl]);
-
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
       
       {/* Top badges */}
-      <div className="relative h-52 shrink-0 p-3 bg-gray-50 flex items-center justify-between overflow-hidden">
+      <div className="relative h-64 shrink-0 p-4 bg-[#f3f1eb] flex items-center justify-between overflow-hidden">
         
         {/* Badges de destaque */}
         <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
@@ -89,19 +81,8 @@ export default function ProductCard({ product }: ProductCardProps) {
         )}
 
         {/* Imagem do Produto */}
-        <Link href={`/produto/${product.slug}`} className="flex h-full w-full items-center justify-center pt-6">
-          {imageMode === 'failed' ? (
-            <div className="flex h-36 w-full flex-col items-center justify-center gap-2 text-gray-400"><ImageOff className="h-8 w-8" /><span className="text-xs">Imagem indisponível</span></div>
-          ) : (
-            <img
-              src={imageSource}
-              alt=""
-              className="h-36 max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={() => setImageMode((current) => current === 'proxy' ? 'direct' : 'failed')}
-            />
-          )}
+        <Link href={`/produto/${product.slug}`} aria-label={`Ver detalhes: ${product.name}`} className="flex h-full w-full items-center justify-center pt-8">
+          <CatalogPhoto key={product.imageUrl} src={product.imageUrl} alt="" className="h-full w-full object-contain mix-blend-multiply motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-300" />
         </Link>
       </div>
 
@@ -128,7 +109,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Nome */}
           <Link href={`/produto/${product.slug}`}>
-            <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 hover:text-blue-600 transition-colors leading-snug">
+            <h3 className="font-serif text-xl text-stone-900 line-clamp-2 hover:underline leading-tight">
               {product.name}
             </h3>
           </Link>
@@ -158,9 +139,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           href={`/go/${product.id}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full mt-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm hover:shadow transition-all"
+          className="w-full mt-1 bg-[#193c33] hover:bg-emerald-950 text-white font-semibold text-sm py-3 px-4 rounded-full flex items-center justify-center gap-2"
         >
-          <span>VER OFERTA</span>
+          <span>Ver oferta</span>
           <ExternalLink className="w-4 h-4" />
         </a>
       </div>

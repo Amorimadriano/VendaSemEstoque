@@ -38,6 +38,12 @@ O comando `db execute` não registra o histórico de `prisma migrate`.
 Não execute `db push` como substituto desta migração: as funções, permissões
 e restrições SQL fazem parte da implementação.
 
+Para habilitar avisos de compras por e-mail, aplique:
+
+```powershell
+npx prisma db execute --file prisma\migrations\0023_purchase_email\migration.sql --schema prisma\schema.prisma
+```
+
 Para habilitar as fotos enviadas pelo painel, aplique também:
 
 ```powershell
@@ -94,6 +100,17 @@ Defina os valores no ambiente local e nos secrets/variáveis do Cloudflare Pages
 | `MERCADOPAGO_CLIENT_ID`, `MERCADOPAGO_CLIENT_SECRET` | Aplicação do operador da plataforma, habilitada para marketplace/split 1:1 |
 | `MERCADOPAGO_WEBHOOK_SECRET` | Chave de assinatura gerada no painel do Mercado Pago |
 | `PARTNER_TOKEN_ENCRYPTION_KEY` | Chave estável de 32 bytes aleatórios codificada em base64 |
+| `RESEND_API_KEY` | Chave do Resend com permissão de envio, como secret de produção |
+| `PURCHASE_EMAIL_FROM` | E-mail remetente autorizado no Resend, sem nome de exibição |
+
+O aviso administrativo usa Resend no lugar do WhatsApp. Configure as duas variáveis
+no Cloudflare Pages Production e publique a versão atualizada. Somente pedidos
+pagos em produção geram aviso. A mensagem contém comprador, produto, valor e
+número do pedido, sem dados de contato ou entrega do cliente. O aceite pelo
+Resend é registrado por pedido; a chave de idempotência protege tentativas
+concorrentes. Em caso de erro no envio, o pedido continua pago e pode ser
+reprocessado pelo webhook ou pela conciliação. Vendas já pagas antes da
+migração não geram uma carga retroativa de mensagens.
 
 Gere a chave de criptografia localmente; trate a saída como segredo e não a
 publique nem a registre em commits:
