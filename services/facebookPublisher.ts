@@ -1,6 +1,13 @@
 import { getSupabase } from '@/lib/supabase';
 import { validateProductQuality } from '@/lib/productQuality';
 
+function priceLine(price?: number | null): string {
+  if (!price || price <= 0) return '';
+  const formatted = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price);
+  return `\n💰 Por ${formatted} na loja parceira (preço pode mudar, confira no link)`;
+}
+
+
 export async function publishApprovedFacebookContent(contentId: string) {
   const token = process.env.META_ACCESS_TOKEN;
   const pageId = process.env.META_FACEBOOK_PAGE_ID;
@@ -40,7 +47,7 @@ export async function publishApprovedFacebookContent(contentId: string) {
   if (!quality.valid) throw new Error(`Produto não atende aos critérios de publicação: ${quality.errors.join(', ')}.`);
   const siteUrl = (process.env.SITE_URL || 'https://venda-sem-estoque.pages.dev').replace(/\/$/, '');
   const partnerLink = product?.id ? `${siteUrl}/go/${product.id}?utm_source=facebook&utm_medium=organic` : siteUrl;
-  const message = `${content.hook}\n\n${content.caption}\n\n${content.cta}\n${partnerLink}`;
+  const message = `${content.hook}${priceLine(product?.price)}\n\n${content.caption}\n\n${content.cta}\n👉 ${partnerLink}`;
   const imageUrl = product?.image_url;
   const endpoint = imageUrl ? 'photos' : 'feed';
   const body = new URLSearchParams({ message, access_token: token });
@@ -101,11 +108,11 @@ export async function publishApprovedFacebookReelContent(contentId: string) {
   if (duplicateError) throw duplicateError;
   if (existingPublication) throw new Error('Este produto já possui uma publicação ativa no Facebook.');
 
-  const product = content.product as { id?: string; name?: string; description?: string; status?: string } | null;
+  const product = content.product as { id?: string; name?: string; description?: string; price?: number; status?: string } | null;
   const quality = validateProductQuality(product || {});
   if (!quality.valid) throw new Error(`Produto não atende aos critérios de publicação: ${quality.errors.join(', ')}.`);
   const siteUrl = (process.env.SITE_URL || 'https://venda-sem-estoque.pages.dev').replace(/\/$/, '');
-  const description = `${content.hook}\n\n${content.caption}\n\n${content.cta}\n${siteUrl}/go/${product?.id}?utm_source=facebook&utm_medium=organic`;
+  const description = `${content.hook}${priceLine(product?.price)}\n\n${content.caption}\n\n${content.cta}\n👉 ${siteUrl}/go/${product?.id}?utm_source=facebook&utm_medium=organic`;
   const graphUrl = `https://graph.facebook.com/v26.0/${pageId}/video_reels`;
 
   const startResponse = await fetch(graphUrl, {

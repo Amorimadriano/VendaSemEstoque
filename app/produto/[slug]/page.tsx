@@ -79,12 +79,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       }).format(product.oldPrice)
     : null;
 
-  const formattedCommission = product.commissionValue
-    ? new Intl.NumberFormat('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-      }).format(product.commissionValue)
-    : null;
 
   let images: string[] = [];
   try {
@@ -256,11 +250,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 ) : null}
               </div>
 
-              {formattedCommission && (
-                <div className="text-xs text-emerald-700 font-medium pt-1">
-                  💡 Comissão estimada de afiliados: <strong className="font-bold">{formattedCommission}</strong>
-                </div>
-              )}
             </div>
 
             {/* Descrição */}
