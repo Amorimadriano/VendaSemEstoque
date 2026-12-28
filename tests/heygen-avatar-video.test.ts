@@ -68,14 +68,17 @@ test('creates a portrait HeyGen render using the configured avatar and voice', a
 
   const body = JSON.parse(String(requestInit?.body));
   assert.equal(videoId, 'render-789');
-  assert.equal(requestUrl, 'https://api.heygen.com/v2/video/generate');
+  assert.equal(requestUrl, 'https://api.heygen.com/v3/videos');
   assert.equal((requestInit?.headers as Record<string, string>)['X-Api-Key'], 'test-key');
-  assert.equal(body.video_inputs[0].character.avatar_id, 'avatar-123');
-  assert.equal(body.video_inputs[0].voice.voice_id, 'voice-456');
-  assert.deepEqual(body.dimension, { width: 1080, height: 1920 });
+  assert.equal(body.type, 'avatar');
+  assert.equal(body.avatar_id, 'avatar-123');
+  assert.equal(body.voice_id, 'voice-456');
+  assert.equal(body.script, 'Conheça este produto.');
+  assert.equal(body.aspect_ratio, '9:16');
+  assert.equal(body.resolution, '1080p');
 });
 
-test('uses the talking photo ID field for a HeyGen talking photo', async () => {
+test('uses the talking photo ID as avatar_id on the HeyGen v3 API', async () => {
   let requestInit: RequestInit | undefined;
   await createHeyGenAvatarVideo({
     apiKey: 'test-key',
@@ -90,10 +93,8 @@ test('uses the talking photo ID field for a HeyGen talking photo', async () => {
   });
 
   const body = JSON.parse(String(requestInit?.body));
-  assert.deepEqual(body.video_inputs[0].character, {
-    type: 'talking_photo',
-    talking_photo_id: 'talking-photo-123',
-  });
+  assert.equal(body.type, 'avatar');
+  assert.equal(body.avatar_id, 'talking-photo-123');
 });
 
 test('reads completed HeyGen renders and returns their video URL', async () => {
@@ -101,7 +102,7 @@ test('reads completed HeyGen renders and returns their video URL', async () => {
     apiKey: 'test-key',
     videoId: 'render-789',
     fetcher: async (input) => {
-      assert.equal(new URL(String(input)).searchParams.get('video_id'), 'render-789');
+      assert.equal(String(input), 'https://api.heygen.com/v3/videos/render-789');
       return Response.json({ data: { status: 'completed', video_url: 'https://cdn.example.com/avatar.mp4' } });
     },
   });
@@ -118,7 +119,7 @@ test('keeps in-progress and failed HeyGen render states explicit', async () => {
   const failed = await getHeyGenAvatarVideoStatus({
     apiKey: 'test-key',
     videoId: 'failed',
-    fetcher: async () => Response.json({ data: { status: 'failed', error: 'Avatar render failed' } }),
+    fetcher: async () => Response.json({ data: { status: 'failed', failure_message: 'Avatar render failed' } }),
   });
 
   assert.deepEqual(processing, { status: 'PROCESSING' });
