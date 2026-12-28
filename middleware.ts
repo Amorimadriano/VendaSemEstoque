@@ -4,6 +4,15 @@ import { COOKIE_NAME, verifyAdminSession } from './lib/adminAuth';
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // URLs legadas: redireciona para a forma canônica (o _redirects do
+  // Cloudflare Pages não é aplicado com o worker do next-on-pages).
+  if (pathname === '/home') {
+    return NextResponse.redirect(new URL('/', request.url), 301);
+  }
+  if (pathname === '/privacidade.html') {
+    return NextResponse.redirect(new URL('/privacidade', request.url), 301);
+  }
+
   if (pathname === '/admin/login' || pathname === '/api/admin/login' || pathname === '/api/admin/logout') {
     return NextResponse.next();
   }
@@ -27,5 +36,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/admin/:path*', '/api/products'],
+  matcher: ['/admin/:path*', '/api/admin/:path*', '/api/products', '/home', '/privacidade.html'],
 };
