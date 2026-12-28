@@ -110,7 +110,7 @@ export default function BioClientList({ products }: { products: BioProduct[] }) 
                 {/* Botões de Ação */}
                 <div className="flex items-center gap-2 pt-1">
                   <a
-                    href={`/go/${product.id}`}
+                    href={`/go/${product.id}?utm_source=bio&utm_medium=social`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] py-1.5 px-3 rounded-lg flex items-center justify-center gap-1 shadow-xs transition-colors"

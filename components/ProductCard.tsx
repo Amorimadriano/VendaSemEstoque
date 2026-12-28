@@ -41,12 +41,6 @@ export default function ProductCard({ product }: ProductCardProps) {
       }).format(product.oldPrice)
     : null;
 
-  const formattedCommission = product.commissionValue
-    ? new Intl.NumberFormat('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-      }).format(product.commissionValue)
-    : null;
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
@@ -127,11 +121,6 @@ export default function ProductCard({ product }: ProductCardProps) {
             {formattedPrice}
           </div>
 
-          {formattedCommission && (
-            <div className="bg-emerald-50 text-emerald-700 text-[11px] font-medium px-2 py-0.5 rounded border border-emerald-200/60 inline-block">
-              Comissão estimada: <strong className="font-semibold">{formattedCommission}</strong>
-            </div>
-          )}
         </div>
 
         {/* Botão Ver Oferta com Tracking (/go/[id]) */}

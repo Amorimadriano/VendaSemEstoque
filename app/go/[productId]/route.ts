@@ -12,7 +12,7 @@ export async function GET(
     const { searchParams } = new URL(request.url);
 
     const userAgent = request.headers.get('user-agent') || '';
-    const isAutomatedRequest = /(bot|crawler|spider|facebookexternalhit|facebot|preview|headless|slurp)/i.test(userAgent);
+    const isAutomatedRequest = /(bot|crawler|spider|facebookexternalhit|facebot|meta-external|preview|headless|slurp|whatsapp|telegram|discord|twitterbot|linkedinbot|pinterest|googlebot|bingbot|yandex|baidu|duckduck|applebot|instagram|threads|ahrefs|semrush|mj12|dotbot|petalbot|bytespider|gptbot|claudebot|ccbot|scrapy|curl|wget|python-requests|axios|okhttp|go-http)/i.test(userAgent);
     const device = /mobile/i.test(userAgent) ? 'mobile' : /tablet/i.test(userAgent) ? 'tablet' : 'desktop';
     const sessionId = request.cookies.get('affiliate_session')?.value || `sess_${crypto.randomUUID()}`;
 

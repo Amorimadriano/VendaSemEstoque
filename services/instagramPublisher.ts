@@ -2,6 +2,13 @@ import { getSupabase } from '@/lib/supabase';
 import { validateProductQuality } from '@/lib/productQuality';
 import { validateInstagramImage } from '@/lib/instagramImage';
 
+function priceLine(price?: number | null): string {
+  if (!price || price <= 0) return '';
+  const formatted = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price);
+  return `\n💰 Por ${formatted} na loja parceira (preço pode mudar, confira no link)`;
+}
+
+
 type InstagramPublishingLimit = {
   quotaTotal: number;
   quotaUsage: number;
@@ -108,7 +115,7 @@ export async function publishApprovedInstagramContent(contentId: string) {
     ? await validateInstagramImage(product.image_url)
     : product.image_url;
   const publishingLimit = await ensureInstagramPublishingCapacity();
-  const caption = `${content.hook}\n\n${content.caption}\n\n${content.cta}\n🔗 Acesse o link na bio para ver a oferta e consultar a disponibilidade atualizada.`;
+  const caption = `${content.hook}${priceLine(product?.price)}\n\n${content.caption}\n\n${content.cta}\n🔗 Link na bio: o produto está no topo da lista de ofertas.`;
   const brandedContentFields: Record<string, string> = process.env.META_INSTAGRAM_BRANDED_CONTENT === 'true'
     ? { is_branded_content: 'true' }
     : {};
