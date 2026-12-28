@@ -11,9 +11,11 @@ type HeyGenApiResponse = {
     video_id?: string;
     status?: string;
     video_url?: string;
+    failure_message?: string;
     error?: string | { message?: string };
   };
   error?: string | { message?: string };
+  message?: string;
 };
 
 type HeyGenFetch = typeof fetch;
@@ -71,12 +73,9 @@ export async function createHeyGenAvatarVideo(options: {
   script: string;
   fetcher?: HeyGenFetch;
 }): Promise<string> {
-  const characterType = options.characterType || 'avatar';
-  const character = characterType === 'talking_photo'
-    ? { type: 'talking_photo', talking_photo_id: options.avatarId }
-    : { type: 'avatar', avatar_id: options.avatarId, avatar_style: 'normal' };
-
-  const response = await (options.fetcher || fetch)('https://api.heygen.com/v2/video/generate', {
+  // A HeyGen aposentou POST /v2/video/generate; na v3, avatar e talking
+  // photo são ambos referenciados pelo avatar_id (look ID).
+  const response = await (options.fetcher || fetch)('https://api.heygen.com/v3/videos', {
     method: 'POST',
     headers: {
       'X-Api-Key': options.apiKey,
@@ -84,21 +83,17 @@ export async function createHeyGenAvatarVideo(options: {
       Accept: 'application/json',
     },
     body: JSON.stringify({
-      video_inputs: [{
-        character,
-        voice: {
-          type: 'text',
-          input_text: options.script,
-          voice_id: options.voiceId,
-          speed: 1,
-        },
-      }],
-      dimension: { width: 1080, height: 1920 },
+      type: 'avatar',
+      avatar_id: options.avatarId,
+      script: options.script,
+      voice_id: options.voiceId,
+      aspect_ratio: '9:16',
+      resolution: '1080p',
     }),
   });
 
   const result = await response.json().catch(() => ({})) as HeyGenApiResponse;
-  if (!response.ok) throw new Error(getErrorMessage(result.error || result.data?.error));
+  if (!response.ok) throw new Error(getErrorMessage(result.error || result.data?.error || result.message));
   const videoId = result.data?.video_id;
   if (!videoId) throw new Error('A HeyGen API não retornou o ID do render.');
   return videoId;
@@ -109,8 +104,7 @@ export async function getHeyGenAvatarVideoStatus(options: {
   videoId: string;
   fetcher?: HeyGenFetch;
 }): Promise<HeyGenStatusResult> {
-  const statusUrl = new URL('https://api.heygen.com/v1/video_status.get');
-  statusUrl.searchParams.set('video_id', options.videoId);
+  const statusUrl = new URL(`https://api.heygen.com/v3/videos/${encodeURIComponent(options.videoId)}`);
   const response = await (options.fetcher || fetch)(statusUrl, {
     headers: {
       'X-Api-Key': options.apiKey,
@@ -119,7 +113,7 @@ export async function getHeyGenAvatarVideoStatus(options: {
   });
   const result = await response.json().catch(() => ({})) as HeyGenApiResponse;
   if (!response.ok) {
-    const message = getErrorMessage(result.error || result.data?.error);
+    const message = getErrorMessage(result.error || result.data?.error || result.message);
     if (response.status === 429 || response.status >= 500) {
       throw new Error(`HeyGen temporariamente indisponível (HTTP ${response.status}): ${message}`);
     }
@@ -133,7 +127,7 @@ export async function getHeyGenAvatarVideoStatus(options: {
       : { status: 'FAILED', error: 'HeyGen marcou o vídeo como concluído, mas não retornou a URL.' };
   }
   if (status === 'failed' || status === 'error') {
-    return { status: 'FAILED', error: getErrorMessage(result.data?.error) };
+    return { status: 'FAILED', error: getErrorMessage(result.data?.failure_message || result.data?.error) };
   }
   return { status: 'PROCESSING' };
 }
