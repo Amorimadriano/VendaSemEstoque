@@ -116,7 +116,7 @@ export async function getProductBySlug(slug: string) {
     const externalId = slug.match(/-(\d+)$/)?.[1];
     if (externalId) {
       const fallback = await supabase.from('products').select(select)
-        .or(`slug.like.%-${externalId},external_product_id.eq.${externalId}`)
+        .or(`slug.like.%-${externalId}%,external_product_id.eq.${externalId},external_product_id.like.${externalId}%`)
         .limit(1)
         .maybeSingle();
       if (fallback.error) throw fallback.error;
