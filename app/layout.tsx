@@ -44,7 +44,9 @@ export const metadata: Metadata = {
     description: 'Catálogo de produtos virais, em alta e mais vendidos com links oficiais de afiliados e comissão transparente.',
   },
   alternates: {
-    canonical: siteUrl,
+    // './' resolve para a rota atual: cada página se declara canonical de si
+    // mesma. Um valor fixo aqui faria todas herdarem a home como canonical.
+    canonical: './',
   },
   verification: {
     google: 'googlee518f3fb9cb4fb3a',
