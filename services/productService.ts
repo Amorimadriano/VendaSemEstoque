@@ -106,8 +106,23 @@ export async function getProducts(params: ProductQueryParams) {
 
 export async function getProductBySlug(slug: string) {
   const supabase = getSupabase();
-  const { data: product, error } = await supabase.from('products').select('*, category:categories(*), marketplace:marketplaces(*), metrics:product_metrics(*), priceHistories:price_history(*)').eq('slug', slug).maybeSingle();
+  const select = '*, category:categories(*), marketplace:marketplaces(*), metrics:product_metrics(*), priceHistories:price_history(*)';
+  let { data: product, error } = await supabase.from('products').select(select).eq('slug', slug).maybeSingle();
   if (error) throw error;
+
+  if (!product) {
+    // Slugs terminam com o ID externo do produto. Se o nome/slug mudou numa
+    // sincronização, URLs antigas (sitemap, Google) ainda resolvem pelo ID.
+    const externalId = slug.match(/-(\d+)$/)?.[1];
+    if (externalId) {
+      const fallback = await supabase.from('products').select(select)
+        .or(`slug.like.%-${externalId},external_product_id.eq.${externalId}`)
+        .limit(1)
+        .maybeSingle();
+      if (fallback.error) throw fallback.error;
+      product = fallback.data;
+    }
+  }
   if (!product) return null;
   const { data: similarProducts, error: similarError } = await supabase.from('products').select('*, marketplace:marketplaces(*)').eq('category_id', product.category_id).neq('id', product.id).eq('status', 'ACTIVE').limit(4);
   if (similarError) throw similarError;

@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: ProductPageProps) {
 
   const { product } = result;
   const baseUrl = (process.env.SITE_URL || 'https://venda-sem-estoque.pages.dev').replace(/\/$/, '');
-  const title = `${product.name} | Menor Preço e Ofertas | VendaSemEstoque`;
+  // Sem o sufixo da marca: o template do layout já adiciona "| VendaSemEstoque".
+  const title = `${product.name} | Menor Preço e Ofertas`;
   const description = product.description?.slice(0, 160) || `Confira o preço e condições de ${product.name} na loja ${product.marketplace?.name || 'parceira'}.`;
 
   return {

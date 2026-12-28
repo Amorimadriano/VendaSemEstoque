@@ -65,6 +65,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from('products')
       .select('slug, updated_at')
       .eq('status', 'ACTIVE')
+      .not('slug', 'is', null)
+      .neq('slug', '')
+      .order('updated_at', { ascending: false })
       .limit(1000);
 
     const productRoutes: MetadataRoute.Sitemap = (products || []).map((p) => ({
